@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIME MANAGEMENT SYSTEM</title>
+    <style>
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        header {
+            background-color: #000000;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr;
+            grid-gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Form Section Styles */
+        .left-column {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .left-column h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        input, textarea, select, button {
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+        }
+
+        input[type="number"] {
+            width: 80%;
+        }
+
+        button {
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            font-size: 1rem;
+            transition: background 0.3s;
+            padding: 12px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        /* Task Lists (Active and Finished Tasks) */
+        .right-column {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .right-column h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .task-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .task-item {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 15px;
+            width: 45%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .task-item:hover {
+            transform: scale(1.05);
+        }
+
+        .task-item.URGENT { border-left: 5px solid red; }
+        .task-item.NORMAL { border-left: 5px solid orange; }
+        .task-item.LATER { border-left: 5px solid green; }
+
+        .task-item h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .task-item p {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .task-item .timer {
+            font-weight: bold;
+            margin-top: 10px;
+            color: #333;
+        }
+
+        .task-item .buttons button {
+            margin-right: 10px;
+            background-color: #007bff;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        .task-item .buttons button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Weekly Overview */
+        .overview {
+            background-color: #f1f1f1;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .overview h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .overview p {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* Daily Summary Section */
+        .daily-summary {
+            background-color: #f1f1f1;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .daily-summary h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .daily-summary p {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            .task-list {
+                flex-direction: column;
+            }
+            .task-item {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>TIME MANAGEMENT SYSTEM</h1>
+    </header>
+
+    <div class="container">
+        <!-- Left Column (Form and Search) -->
+        <div class="left-column">
+            <h2>Add/Edit Task</h2>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <input type="text" id="taskTitle" placeholder="Task Title" required>
+                <textarea id="taskDescription" placeholder="Task Description" required></textarea>
+                <select id="taskPriority" required>
+                    <option value="URGENT">URGENT</option>
+                    <option value="NORMAL">NORMAL</option>
+                    <option value="LATER">LATER</option>
+                </select>
+                <input type="number" id="taskTime" placeholder="Estimated Time (in minutes)" required>
+                <input type="datetime-local" id="taskStartTime" required>
+                <button type="submit">Save Task</button>
+            </form>
+            <h2>Search Task</h2>
+            <input type="text" id="searchInput" placeholder="Search tasks by title or description" oninput="searchTasks()">
+        </div>
+
+        <!-- Right Column (Active and Finished Tasks) -->
+        <div class="right-column">
+            <h2>Active Tasks</h2>
+            <div id="taskList" class="task-list"></div>
+        </div>
+
+        <div class="right-column">
+            <h2>Finished Tasks</h2>
+            <div id="finishedTaskList" class="task-list"></div>
+        </div>
+    </div>
+
+    <!-- Weekly Overview Section -->
+    <div class="overview">
+        <h2>Weekly Overview</h2>
+        <p id="weeklySummary">Loading summary...</p>
+    </div>
+
+    <!-- Daily Summary Section -->
+    <div class="daily-summary">
+        <h2>Daily Summary</h2>
+        <p id="dailySummary">Loading summary...</p>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let timers = {}; // Timers for each task
+
+        const taskForm = document.getElementById('taskForm');
+        const taskList = document.getElementById('taskList');
+        const finishedTaskList = document.getElementById('finishedTaskList');
+        const searchInput = document.getElementById('searchInput');
+        const weeklySummary = document.getElementById('weeklySummary');
+        const dailySummary = document.getElementById('dailySummary');
+
+        // Save or Update Task
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('taskId').value || Date.now();
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const priority = document.getElementById('taskPriority').value;
+            const time = document.getElementById('taskTime').value;
+            const startTime = document.getElementById('taskStartTime').value;
+
+            const task = { id, title, description, priority, time: parseInt(time), startTime, actualTime: 0, finished: false };
+            const existingTaskIndex = tasks.findIndex(t => t.id == id);
+
+            if (existingTaskIndex > -1) tasks[existingTaskIndex] = task;
+            else tasks.push(task);
+
+            resolveConflicts(); // Adjust overlapping tasks
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            taskForm.reset();
+            displayTasks();
+            updateWeeklySummary();
+            updateDailySummary(); // Update Daily Summary after adding a task
+        });
+
+        // Display Tasks
+        function displayTasks() {
+            taskList.innerHTML = "";
+            finishedTaskList.innerHTML = "";
+            tasks.forEach(task => {
+                const taskDiv = document.createElement('div');
+                taskDiv.className = `task-item ${task.priority}`;
+                taskDiv.innerHTML = `
+                    <h3>${task.title}</h3>
+                    <p>${task.description}</p>
+                    <div>Priority: ${task.priority} | Estimated Time: ${task.time} mins</div>
+                    <div>Start Time: ${new Date(task.startTime).toLocaleString()}</div>
+                    <div class="timer">Actual Time: ${formatTime(task.actualTime)}</div>
+                    <div class="buttons">
+                        <button onclick="editTask(${task.id})">Edit</button>
+                        <button onclick="deleteTask(${task.id})">Delete</button>
+                        <button onclick="finishTask(${task.id})">Finish</button>
+                        <button onclick="startTimer(${task.id})">Start</button>
+                        <button onclick="pauseTimer(${task.id})">Pause</button>
+                    </div>
+                `;
+                if (task.finished) {
+                    finishedTaskList.appendChild(taskDiv);
+                } else {
+                    taskList.appendChild(taskDiv);
+                }
+            });
+        }
+
+        // Start Timer
+        function startTimer(id) {
+            if (!timers[id]) {
+                const task = tasks.find(t => t.id == id);
+                timers[id] = setInterval(() => {
+                    task.actualTime++;
+                    localStorage.setItem('tasks', JSON.stringify(tasks));
+                    displayTasks();
+                }, 1000);
+            }
+        }
+
+        // Pause Timer
+        function pauseTimer(id) {
+            clearInterval(timers[id]);
+            delete timers[id];
+        }
+
+        // Smart Conflict Detection
+        function resolveConflicts() {
+            tasks.sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+            for (let i = 1; i < tasks.length; i++) {
+                const prevTask = tasks[i - 1];
+                const currentTask = tasks[i];
+                const prevEndTime = new Date(prevTask.startTime).getTime() + prevTask.time * 60000;
+                const currentStartTime = new Date(currentTask.startTime).getTime();
+
+                if (prevEndTime > currentStartTime) {
+                    currentTask.startTime = new Date(prevEndTime).toISOString();
+                }
+            }
+        }
+
+        // Edit Task
+        function editTask(id) {
+            const task = tasks.find(t => t.id == id);
+            document.getElementById('taskId').value = task.id;
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskDescription').value = task.description;
+            document.getElementById('taskPriority').value = task.priority;
+            document.getElementById('taskTime').value = task.time;
+            document.getElementById('taskStartTime').value = task.startTime;
+        }
+
+        // Delete Task
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id != id);
+            clearInterval(timers[id]);
+            delete timers[id];
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            displayTasks();
+            updateWeeklySummary();
+            updateDailySummary(); // Update Daily Summary after deleting a task
+        }
+
+        // Finish Task
+        function finishTask(id) {
+            const task = tasks.find(t => t.id == id);
+            task.finished = true;
+            clearInterval(timers[id]);
+            delete timers[id];
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            displayTasks();
+            updateWeeklySummary();
+            updateDailySummary(); // Update Daily Summary after finishing a task
+        }
+
+        // Helper to format time in minutes and seconds
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}m ${secs}s`;
+        }
+
+        // Weekly Summary Calculation
+        function updateWeeklySummary() {
+            const currentDate = new Date();
+            const oneWeekAgo = new Date(currentDate);
+            oneWeekAgo.setDate(currentDate.getDate() - 7);
+
+            let totalEstimated = 0;
+            let totalActual = 0;
+
+            tasks.forEach(task => {
+                const taskDate = new Date(task.startTime);
+                if (taskDate >= oneWeekAgo && taskDate <= currentDate) {
+                    totalEstimated += task.time;
+                    totalActual += task.actualTime;
+                }
+            });
+
+            weeklySummary.textContent = `In the past week: Estimated Time = ${totalEstimated} minutes, Actual Time = ${totalActual.toFixed(2)} minutes.`;
+        }
+
+        // Daily Summary Calculation
+        function updateDailySummary() {
+            const currentDate = new Date();
+            const currentDayStart = new Date(currentDate);
+            currentDayStart.setHours(0, 0, 0, 0); // Start of the day
+            const currentDayEnd = new Date(currentDate);
+            currentDayEnd.setHours(23, 59, 59, 999); // End of the day
+
+            let totalEstimated = 0;
+            let totalActual = 0;
+
+            tasks.forEach(task => {
+                const taskDate = new Date(task.startTime);
+                if (taskDate >= currentDayStart && taskDate <= currentDayEnd) {
+                    totalEstimated += task.time;
+                    totalActual += task.actualTime;
+                }
+            });
+
+            dailySummary.textContent = `Today: Estimated Time = ${totalEstimated} minutes, Actual Time = ${totalActual.toFixed(2)} minutes.`;
+        }
+
+        // Search Tasks
+        function searchTasks() {
+            const query = searchInput.value.toLowerCase();
+            const filteredTasks = tasks.filter(task => 
+                task.title.toLowerCase().includes(query) || task.description.toLowerCase().includes(query)
+            );
+            taskList.innerHTML = "";
+            filteredTasks.forEach(task => {
+                const taskDiv = document.createElement('div');
+                taskDiv.className = `task-item ${task.priority}`;
+                taskDiv.innerHTML = `
+                    <h3>${task.title}</h3>
+                    <p>${task.description}</p>
+                    <div>Priority: ${task.priority} | Estimated Time: ${task.time} mins</div>
+                    <div>Start Time: ${new Date(task.startTime).toLocaleString()}</div>
+                    <div class="timer">Actual Time: ${formatTime(task.actualTime)}</div>
+                `;
+                taskList.appendChild(taskDiv);
+            });
+        }
+
+        // Initial setup: display tasks, weekly and daily summaries
+        displayTasks();
+        updateWeeklySummary();
+        updateDailySummary();
+
+    </script>
+
+</body>
+</html>
